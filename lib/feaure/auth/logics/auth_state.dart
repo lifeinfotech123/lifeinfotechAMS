@@ -1,19 +1,22 @@
+import '../data/model/auth_models.dart';
+
 abstract class AuthState {}
 
 class AuthInitial extends AuthState {}
 
 class AuthLoading extends AuthState {}
 
-class AuthUserSuccess extends AuthState {
-  final String userId;
-  final String validity;
-  AuthUserSuccess({required this.userId, required this.validity});
+class AuthLoginSuccess extends AuthState {
+  final LoginResponse loginResponse;
+  AuthLoginSuccess({required this.loginResponse});
 }
 
-class AuthAdminSuccess extends AuthState {
-  final String adminId;
-  AuthAdminSuccess({required this.adminId});
+class AuthProfileSuccess extends AuthState {
+  final ProfileResponse profileResponse;
+  AuthProfileSuccess({required this.profileResponse});
 }
+
+class AuthLogoutSuccess extends AuthState {}
 
 class AuthFailure extends AuthState {
   final String error;

@@ -1,16 +1,4 @@
 import 'package:bloc/bloc.dart';
-import '../data/repositories/auth_repository.dart';
-import 'auth_event.dart';
-import 'auth_state.dart';
-
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:bloc/bloc.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
-import '../data/repositories/auth_repository.dart';
-import 'auth_event.dart';
-import 'auth_state.dart';
-import 'package:bloc/bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/repositories/auth_repository.dart';
@@ -21,35 +9,59 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final AuthRepository repository;
 
   AuthBloc(this.repository) : super(AuthInitial()) {
-    on<UserLoginEvent>(_onUserLogin);
-    on<AdminLoginEvent>(_onAdminLogin);
+    on<LoginEvent>(_onLogin);
+    on<GetProfileEvent>(_onGetProfile);
+    on<LogoutEvent>(_onLogout);
   }
 
-  Future<void> _onUserLogin(UserLoginEvent event, Emitter<AuthState> emit) async {
+  Future<void> _onLogin(LoginEvent event, Emitter<AuthState> emit) async {
     emit(AuthLoading());
     try {
-      final result = await repository.loginUser(event.email, event.password);
-
-      // save to shared prefs
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('user_id', result.userId);
-      await prefs.setString('user_validity', result.validity);
-
-      emit(AuthUserSuccess(userId: result.userId, validity: result.validity));
+      final result = await repository.login(event.email, event.password);
+      
+      if (result.accessToken != null) {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('access_token', result.accessToken!);
+        emit(AuthLoginSuccess(loginResponse: result));
+      } else {
+        final errorMessage = result.message ?? 'Failed to login: No access token received.';
+        emit(AuthFailure(errorMessage));
+      }
     } catch (e) {
       emit(AuthFailure(e.toString()));
     }
   }
 
-  Future<void> _onAdminLogin(AdminLoginEvent event, Emitter<AuthState> emit) async {
+  Future<void> _onGetProfile(GetProfileEvent event, Emitter<AuthState> emit) async {
     emit(AuthLoading());
     try {
-      final result = await repository.loginAdmin(event.email, event.password);
-
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('admin_id', result.adminId);
+      final token = prefs.getString('access_token');
+      
+      if (token == null || token.isEmpty) {
+        emit(AuthFailure('No token found'));
+        return;
+      }
 
-      emit(AuthAdminSuccess(adminId: result.adminId));
+      final result = await repository.getProfile(token);
+      emit(AuthProfileSuccess(profileResponse: result));
+    } catch (e) {
+      emit(AuthFailure(e.toString()));
+    }
+  }
+
+  Future<void> _onLogout(LogoutEvent event, Emitter<AuthState> emit) async {
+    emit(AuthLoading());
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('access_token');
+      
+      if (token != null && token.isNotEmpty) {
+        await repository.logout(token);
+      }
+      
+      await prefs.remove('access_token');
+      emit(AuthLogoutSuccess());
     } catch (e) {
       emit(AuthFailure(e.toString()));
     }

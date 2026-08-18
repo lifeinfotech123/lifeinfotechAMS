@@ -48,3 +48,99 @@ class CustomTextField extends StatelessWidget {
   }
 }
 
+
+
+
+
+
+
+
+
+class NewCustomTextField extends StatelessWidget {
+  final String hint;
+  final TextEditingController controller;
+  final bool obscureText;
+  final IconData icon;
+  final TextInputType keyboardType;
+  final String? Function(String?)? validator;
+
+  const NewCustomTextField({
+    super.key,
+    required this.hint,
+    required this.controller,
+    required this.icon,
+    this.obscureText = false,
+    this.keyboardType = TextInputType.text,
+    this.validator,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 60,
+      child: Stack(
+        alignment: Alignment.centerLeft,
+        children: [
+          /// TextField
+          Padding(
+            padding: const EdgeInsets.only(left: 30),
+            child: Container(
+              height: 54,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(30),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.blue.withOpacity(0.15),
+                    blurRadius: 15,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: TextFormField(
+                controller: controller,
+                obscureText: obscureText,
+                keyboardType: keyboardType,
+                validator: validator,
+                decoration: InputDecoration(
+                  hintText: hint,
+                  hintStyle: const TextStyle(
+                    color: Colors.black,
+                    fontSize: 14,
+                  ),
+                  border: InputBorder.none,
+                  contentPadding:
+                  const EdgeInsets.only(left: 48, right: 20),
+                ),
+              ),
+            ),
+          ),
+
+          /// Circular Icon (Overlapping)
+          Container(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.blue.withOpacity(0.15),
+                  blurRadius: 15,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+            child: CircleAvatar(
+              radius: 35,
+              backgroundColor: Colors.white,
+              child: Icon(
+                icon,
+                color: const Color(0xFF1565C0),
+                size: 22,
+              ),
+            ),
+          ),
+
+        ],
+      ),
+    );
+  }
+}

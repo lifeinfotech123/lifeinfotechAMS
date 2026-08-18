@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../auth/presentation/screens/admin_login_screen.dart';
 import '../../../../auth/presentation/screens/user_login_screen.dart';
+import '../../screens/awards_screen.dart';
 import '../../screens/complain_list_screen.dart';
 import '../../screens/donation_list_screen.dart';
 import '../../screens/legal_document_list_screen.dart';
@@ -62,6 +63,18 @@ class HomeDrawerWidget extends StatelessWidget {
               );
             },
           ),
+
+          ListTile(
+            leading: Icon(Icons.article),
+            title: Text("Awards"),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => AwardsScreen()),
+              );
+            },
+          ),
+
 
           // COMPLAINT LIST
           ListTile(

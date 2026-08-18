@@ -1,30 +1,25 @@
-import '../model/admin_login_model.dart';
-import '../model/user_login_model.dart';
+import '../model/auth_models.dart';
 import '../services/auth_service.dart';
-
 
 class AuthRepository {
   final AuthService service;
+  
   AuthRepository(this.service);
 
-  /// returns parsed model for user login
-  Future<UserLoginModel> loginUser(String email, String password) async {
-    final json = await service.post("check-user-login", {
+  Future<LoginResponse> login(String email, String password) async {
+    final Map<String, dynamic> response = await service.postUnauth("auth/login", {
       "email": email,
       "password": password,
     });
-
-    print(json);
-    return UserLoginModel.fromJson(json);
+    return LoginResponse.fromJson(response);
   }
 
-  /// returns parsed model for admin login
-  Future<AdminLoginModel> loginAdmin(String email, String password) async {
-    final json = await service.post("check-login", {
-      "email": email,
-      "password": password,
-    });
-    print(json);
-    return AdminLoginModel.fromJson(json);
+  Future<ProfileResponse> getProfile(String token) async {
+    final Map<String, dynamic> response = await service.getWithToken("auth/profile", token);
+    return ProfileResponse.fromJson(response);
+  }
+
+  Future<void> logout(String token) async {
+    await service.postWithToken("auth/logout", {}, token);
   }
 }

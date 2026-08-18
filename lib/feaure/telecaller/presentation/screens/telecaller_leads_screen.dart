@@ -1,90 +1,63 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 
+import '../../data/model/lead_models.dart';
+import '../../logics/lead_bloc.dart';
+import '../../logics/lead_event.dart';
+import '../../logics/lead_state.dart';
+import 'add_new_leads_screen.dart';
+import 'lead_detail_Screen.dart';
 
-class TelecallerLeadsScreen extends StatelessWidget {
+class TelecallerLeadsScreen extends StatefulWidget {
   const TelecallerLeadsScreen({super.key});
 
-  final List<Map<String, dynamic>> dummyLeads = const [
-    {
-      'latestDate': '12-09-2025',
-      'source': 'Just Dial',
-      'name': 'Rahul Sharma',
-      'phone': '9876543210',
-      'tags': 'Hot',
-      'assigned': 'John',
-      'status': 'New',
-      'value': '₹25,000',
-      'createdDate': '10-09-2025',
-    },
-    {
-      'latestDate': '13-09-2025',
-      'source': 'Website',
-      'name': 'Amit Verma',
-      'phone': '9123456789',
-      'tags': 'Warm',
-      'assigned': 'Alex',
-      'status': 'In Progress',
-      'value': '₹40,000',
-      'createdDate': '11-09-2025',
-    },
-  ];
+  @override
+  State<TelecallerLeadsScreen> createState() => _TelecallerLeadsScreenState();
+}
 
-  Color _statusColor(String status) {
-    switch (status) {
-      case 'New':
-        return Colors.blue;
-      case 'In Progress':
-        return Colors.orange;
-      case 'Closed':
-        return Colors.green;
+class _TelecallerLeadsScreenState extends State<TelecallerLeadsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    context.read<LeadBloc>().add(GetLeadsEvent());
+  }
+
+  Color _getStatusColor(String? colorName) {
+    switch (colorName) {
+      case 'info':
+        return const Color(0xFF2196F3);
+      case 'warning':
+        return const Color(0xFFFFA726);
+      case 'success':
+        return const Color(0xFF4CAF50);
+      case 'danger':
+        return const Color(0xFFF44336);
       default:
         return Colors.grey;
     }
   }
 
-  Widget _infoRow(String label, String value, IconData icon) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 18, color: Colors.grey.shade600),
-          const SizedBox(width: 10),
-          SizedBox(
-            width: 90,
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 13,
-                color: Colors.grey.shade700,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
+  String _formatDate(String? dateStr) {
+    if (dateStr == null || dateStr.isEmpty) return '';
+    try {
+      final date = DateTime.parse(dateStr);
+      return DateFormat('dd-MM-yyyy').format(date);
+    } catch (_) {
+      return dateStr;
+    }
   }
 
-  Widget _statusChip(String status) {
-    final color = _statusColor(status);
+  Widget _chip(String text, Color color) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
-        borderRadius: BorderRadius.circular(30),
+        color: color.withOpacity(0.15),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
-        status,
+        text,
         style: TextStyle(
           color: color,
           fontSize: 12,
@@ -94,95 +67,226 @@ class TelecallerLeadsScreen extends StatelessWidget {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF6F7FB),
-      appBar: AppBar(
-        title: const Text('Telecaller Leads'),
-        centerTitle: true,
-      ),
-      body: ListView.builder(
-        padding: const EdgeInsets.all(14),
-        itemCount: dummyLeads.length,
-        itemBuilder: (context, index) {
-          final lead = dummyLeads[index];
-
-          return Card(
-            elevation: 3,
-            shadowColor: Colors.black12,
-            margin: const EdgeInsets.only(bottom: 16),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+  Widget _infoRow(String label, String value, IconData icon) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: Colors.grey.shade600),
+          const SizedBox(width: 10),
+          Text(
+            "$label: ",
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              color: Colors.grey.shade700,
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: const TextStyle(fontWeight: FontWeight.w500),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _leadCard(Lead lead) {
+    final statusColor = _getStatusColor(lead.status?.color);
+    final tagColor = _getStatusColor(lead.tag?.color);
+
+    return GestureDetector(
+      onTap: () {
+        Get.to(() => LeadDetailScreen(leadId: lead.id));
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 16),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          color: Colors.white,
+          boxShadow: [
+            BoxShadow(
+              blurRadius: 10,
+              color: Colors.black.withOpacity(0.05),
+            ),
+          ],
+        ),
+        child: Column(
+          children: [
+            /// Gradient Header
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xFF4A6CF7), Color(0xFF6A8BFF)],
+                ),
+                borderRadius:
+                    BorderRadius.vertical(top: Radius.circular(16)),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  /// Header (Name + Status)
+                  Expanded(
+                    child: Text(
+                      lead.name,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  _chip(lead.status?.name ?? 'Unknown', Colors.white),
+                ],
+              ),
+            ),
+
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                children: [
+                  _infoRow('Phone', lead.phone ?? 'N/A', Icons.phone),
+                  _infoRow(
+                      'Source', lead.source?.name ?? 'N/A', Icons.public),
+                  _infoRow('Category',
+                      lead.serviceCategory?.name ?? 'N/A', Icons.category),
+                  _infoRow('Value', '₹${lead.leadValue ?? '0'}',
+                      Icons.currency_rupee),
+                  const SizedBox(height: 10),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Expanded(
-                        child: Text(
-                          lead['name'],
-                          style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      _statusChip(lead['status']),
-                    ],
-                  ),
-
-                  const SizedBox(height: 14),
-
-                  /// Primary Info
-                  _infoRow('Phone', lead['phone'], Icons.phone),
-                  _infoRow('Source', lead['source'], Icons.public),
-                  _infoRow('Tags', lead['tags'], Icons.local_offer),
-                  _infoRow('Assigned', lead['assigned'], Icons.person_outline),
-                  _infoRow('Value', lead['value'], Icons.currency_rupee),
-
-                  const SizedBox(height: 12),
-
-                  /// Divider
-                  Container(
-                    height: 1,
-                    color: Colors.grey.shade300,
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  /// Dates
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _infoRow(
-                          'Latest',
-                          lead['latestDate'],
-                          Icons.update,
-                        ),
-                      ),
-                      Expanded(
-                        child: _infoRow(
-                          'Created',
-                          lead['createdDate'],
-                          Icons.calendar_today,
-                        ),
+                      if (lead.tag != null)
+                        _chip(lead.tag!.name, tagColor),
+                      Text(
+                        _formatDate(lead.createdAt),
+                        style: TextStyle(color: Colors.grey.shade600),
                       ),
                     ],
                   ),
                 ],
               ),
             ),
-          );
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFF4F6FA),
+      appBar: AppBar(
+        title: const Text("Telecaller Leads"),
+        elevation: 0,
+      ),
+      body: BlocBuilder<LeadBloc, LeadState>(
+        builder: (context, state) {
+          if (state is LeadLoading) {
+            return const Center(
+              child: CircularProgressIndicator(
+                color: Color(0xFF4A6CF7),
+              ),
+            );
+          }
+
+          if (state is LeadFailure) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.error_outline,
+                      size: 50, color: Colors.red.shade300),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Failed to load leads',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.grey.shade700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 32),
+                    child: Text(
+                      state.error,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Colors.grey.shade500,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      context.read<LeadBloc>().add(GetLeadsEvent());
+                    },
+                    icon: const Icon(Icons.refresh, size: 18),
+                    label: const Text('Retry'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF4A6CF7),
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          if (state is LeadsListSuccess) {
+            final leads = state.leadsResponse.leads;
+
+            if (leads.isEmpty) {
+              return Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.inbox_outlined,
+                        size: 60, color: Colors.grey.shade400),
+                    const SizedBox(height: 12),
+                    Text(
+                      'No leads found',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.grey.shade600,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }
+
+            return RefreshIndicator(
+              onRefresh: () async {
+                context.read<LeadBloc>().add(GetLeadsEvent());
+              },
+              child: ListView.builder(
+                padding: const EdgeInsets.all(16),
+                itemCount: leads.length,
+                itemBuilder: (_, index) => _leadCard(leads[index]),
+              ),
+            );
+          }
+
+          return const Center(child: Text('Pull to refresh'));
         },
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Get.to(() => const AddNewLeadsScreen());
+        },
+        backgroundColor: Colors.indigo,
+        child: const Icon(Icons.add),
       ),
     );
   }
 }
-
-

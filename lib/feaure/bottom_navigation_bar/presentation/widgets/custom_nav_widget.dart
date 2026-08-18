@@ -35,7 +35,7 @@ class _BottomNavScreenState extends State<BottomNavScreen> {
         clipper: BottomNavClipper(),
         child: Container(
           decoration: BoxDecoration(
-            color: const Color(0xFF1E3A5F),
+            color: const Color(0xFF120759),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withOpacity(0.1),
@@ -114,6 +114,7 @@ class _BottomNavScreenState extends State<BottomNavScreen> {
     );
   }
 
+
   Widget _buildNavItem({
     required IconData icon,
     required String label,
@@ -160,9 +161,7 @@ class BottomNavClipper extends CustomClipper<Path> {
 
     double centerX = size.width / 2;
     double curveDepth = 15.0;
-    double notchDepth = 15.0; // Increased depth for the center notch
-
-    // Start from top left (0, curveDepth)
+    double notchDepth = 15.0;
     path.moveTo(0, curveDepth);
 
     // Create arc from left side to center (curving downward)
@@ -213,3 +212,4 @@ class BottomNavClipper extends CustomClipper<Path> {
   @override
   bool shouldReclip(CustomClipper<Path> oldClipper) => false;
 }
+
