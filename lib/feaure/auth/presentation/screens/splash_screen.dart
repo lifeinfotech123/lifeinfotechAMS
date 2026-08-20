@@ -5,6 +5,16 @@ import 'package:lifeinfotech_ams/feaure/bottom_navigation_bar/presentation/widge
 import 'package:lifeinfotech_ams/feaure/auth/presentation/screens/login_screen.dart';
 import 'package:lifeinfotech_ams/resources/ImageAssets/ImageAssets.dart';
 
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+// Apne project ke imports yahan rakho
+// import 'package:your_app/constants/image_assets.dart';
+// import 'package:your_app/screens/login_screen.dart';
+// import 'package:your_app/screens/bottom_nav_screen.dart';
+
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -28,7 +38,7 @@ class _SplashScreenState extends State<SplashScreen>
 
     _animationController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1200),
+      duration: const Duration(milliseconds: 1400),
     );
 
     _fadeAnimation = CurvedAnimation(
@@ -37,7 +47,7 @@ class _SplashScreenState extends State<SplashScreen>
     );
 
     _scaleAnimation = Tween<double>(
-      begin: 0.80,
+      begin: 0.75,
       end: 1.0,
     ).animate(
       CurvedAnimation(
@@ -111,9 +121,9 @@ class _SplashScreenState extends State<SplashScreen>
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xff3A8583FF),
-              Color(0xFF3A8583FF),
-              Color(0xFF3A8583FF),
+              Color(0xFF3A8583),
+              Color(0xFF2F7472),
+              Color(0xFF245E5C),
             ],
           ),
         ),
@@ -130,16 +140,20 @@ class _SplashScreenState extends State<SplashScreen>
                   // TOP SPACE
                   // =================================================
 
-                  const Spacer(flex: 2),
+                  const Spacer(flex: 3),
 
                   // =================================================
                   // LOGO
                   // =================================================
 
                   Container(
-                    height: 150,
-                    width: 150,
-                    padding: const EdgeInsets.all(20),
+                    height: 220,
+                    width: 220,
+
+                    // Increased padding
+                    // White background becomes more visible
+                    // Logo becomes smaller
+                    padding: const EdgeInsets.all(55),
 
                     decoration: BoxDecoration(
                       color: Colors.white,
@@ -147,10 +161,10 @@ class _SplashScreenState extends State<SplashScreen>
 
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.18),
-                          blurRadius: 25,
-                          spreadRadius: 3,
-                          offset: const Offset(0, 10),
+                          color: Colors.black.withOpacity(0.20),
+                          blurRadius: 35,
+                          spreadRadius: 5,
+                          offset: const Offset(0, 15),
                         ),
                       ],
                     ),
@@ -161,7 +175,7 @@ class _SplashScreenState extends State<SplashScreen>
                     ),
                   ),
 
-                  const SizedBox(height: 30),
+                  const SizedBox(height: 32),
 
                   // =================================================
                   // APP NAME
@@ -171,41 +185,42 @@ class _SplashScreenState extends State<SplashScreen>
                     "Life Infotech",
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 30,
+                      fontSize: 32,
                       fontWeight: FontWeight.w800,
-                      color: Colors.blue,
+                      color: Colors.white,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+
+                  const SizedBox(height: 8),
+
+                  // =================================================
+                  // TAGLINE
+                  // =================================================
+
+                  const Text(
+                    "Office Management",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w400,
+                      color: Colors.white70,
                       letterSpacing: 1.2,
                     ),
                   ),
 
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 35),
 
                   // =================================================
-                  // SUB TITLE
+                  // SMALL LINE
                   // =================================================
 
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 8,
-                    ),
-
+                    height: 3,
+                    width: 45,
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.12),
-                      borderRadius: BorderRadius.circular(30),
-                      border: Border.all(
-                        color: Colors.white.withOpacity(0.20),
-                      ),
-                    ),
-
-                    child: const Text(
-                      "Office Management App",
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.blue,
-                        letterSpacing: 0.5,
-                      ),
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(40),
                     ),
                   ),
 
@@ -220,42 +235,59 @@ class _SplashScreenState extends State<SplashScreen>
                   // =================================================
 
                   const SizedBox(
-                    height: 28,
-                    width: 28,
+                    height: 25,
+                    width: 25,
                     child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
+                      strokeWidth: 2.2,
                       valueColor: AlwaysStoppedAnimation<Color>(
                         Colors.white,
                       ),
                     ),
                   ),
 
-                  const SizedBox(height: 15),
+                  const SizedBox(height: 14),
 
                   const Text(
-                    "Loading...",
+                    "Please wait...",
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 12,
                       color: Colors.white70,
                       fontWeight: FontWeight.w400,
+                      letterSpacing: 0.5,
                     ),
                   ),
 
                   const Spacer(),
 
                   // =================================================
-                  // VERSION / COPYRIGHT
+                  // BOTTOM BRANDING
                   // =================================================
 
                   const Padding(
                     padding: EdgeInsets.only(bottom: 25),
-                    child: Text(
-                      "Powered by Life Infotech",
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.white60,
-                        letterSpacing: 0.4,
-                      ),
+                    child: Column(
+                      children: [
+                        Text(
+                          "Powered by",
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Colors.white54,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+
+                        SizedBox(height: 4),
+
+                        Text(
+                          "Life Infotech",
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                            letterSpacing: 0.6,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],

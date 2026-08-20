@@ -229,7 +229,7 @@ class _AwardsScreenState extends State<AwardsScreen> {
               onPressed: () => context.read<AwardsBloc>().add(FetchAwardsEvent(page: 1)),
               child: const Text('Retry'),
             ),
-          ],
+          ]
         ),
       ),
     );

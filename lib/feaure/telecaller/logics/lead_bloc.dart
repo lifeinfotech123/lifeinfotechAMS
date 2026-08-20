@@ -13,39 +13,60 @@ import '../data/repositories/lead_repository.dart';
 import 'lead_event.dart';
 import 'lead_state.dart';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+
+import 'lead_event.dart';
+import 'lead_state.dart';
+
 class LeadBloc extends Bloc<LeadEvent, LeadState> {
   final LeadRepository repository;
 
   LeadBloc(this.repository) : super(LeadInitial()) {
+
     // =======================================================
     // EVENTS
     // =======================================================
 
+    // ALL LEADS
     on<GetLeadsEvent>(_onGetLeads);
 
+    // CREATE LEAD
     on<CreateLeadEvent>(_onCreateLead);
 
+    // TODAY LEADS
     on<GetTodayLeadsEvent>(_onGetTodayLeads);
 
+    // STATUS WISE LEADS
+    on<GetLeadsByStatusEvent>(_onGetLeadsByStatus);
+
+    // LEAD DETAIL
     on<GetLeadDetailEvent>(_onGetLeadDetail);
 
+    // LEAD REMARKS
     on<GetLeadRemarksEvent>(_onGetLeadRemarks);
 
+    // ADD LEAD REMARK
     on<AddLeadRemarkEvent>(_onAddLeadRemark);
 
+    // LEAD ACTIVITIES
     on<GetLeadActivitiesEvent>(_onGetLeadActivities);
 
+    // ADD LEAD ACTIVITY
     on<AddLeadActivityEvent>(_onAddLeadActivity);
 
     // MONTHLY
     on<GetMonthlyLeadsEvent>(_onGetMonthlyLeads);
+
     // YEARLY
     on<GetYearlyLeadsEvent>(_onGetYearlyLeads);
   }
 
-  // ===========================================================
+  // =========================================================
   // GET TOKEN
-  // ===========================================================
+  // =========================================================
 
   Future<String?> _getToken() async {
     final prefs = await SharedPreferences.getInstance();
@@ -59,9 +80,9 @@ class LeadBloc extends Bloc<LeadEvent, LeadState> {
     return token;
   }
 
-  // ===========================================================
+  // =========================================================
   // GET ALL LEADS
-  // ===========================================================
+  // =========================================================
 
   Future<void> _onGetLeads(
       GetLeadsEvent event,
@@ -102,9 +123,68 @@ class LeadBloc extends Bloc<LeadEvent, LeadState> {
     }
   }
 
-  // ===========================================================
+  // =========================================================
+  // GET LEADS BY STATUS
+  // FOLLOW UP / CLOSED / FINAL PROJECT
+  // =========================================================
+
+  Future<void> _onGetLeadsByStatus(
+      GetLeadsByStatusEvent event,
+      Emitter<LeadState> emit,
+      ) async {
+    emit(LeadLoading());
+
+    try {
+      final token = await _getToken();
+
+      if (token == null || token.isEmpty) {
+        emit(
+          LeadFailure(
+            'No token found. Please login again.',
+          ),
+        );
+        return;
+      }
+
+      debugPrint(
+        "GET LEADS BY STATUS: ${event.status}",
+      );
+
+      final result = await repository.getLeadsByStatus(
+        token,
+        status: event.status,
+        page: event.page,
+      );
+
+      if (event.status.toLowerCase() == 'follow up') {
+        emit(FollowUpLeadsSuccess(response: result));
+      } else if (event.status.toLowerCase() == 'converted') {
+        emit(ConvertedLeadsSuccess(response: result));
+      } else if (event.status.toLowerCase() == 'closed') {
+        emit(ClosedLeadsSuccess(response: result));
+      } else {
+        emit(
+          LeadsListSuccess(
+            leadsResponse: result,
+          ),
+        );
+      }
+    } catch (e) {
+      debugPrint(
+        "GET LEADS BY STATUS ERROR: $e",
+      );
+
+      emit(
+        LeadFailure(
+          e.toString(),
+        ),
+      );
+    }
+  }
+
+  // =========================================================
   // CREATE LEAD
-  // ===========================================================
+  // =========================================================
 
   Future<void> _onCreateLead(
       CreateLeadEvent event,
@@ -145,9 +225,9 @@ class LeadBloc extends Bloc<LeadEvent, LeadState> {
     }
   }
 
-  // ===========================================================
+  // =========================================================
   // TODAY LEADS
-  // ===========================================================
+  // =========================================================
 
   Future<void> _onGetTodayLeads(
       GetTodayLeadsEvent event,
@@ -187,9 +267,9 @@ class LeadBloc extends Bloc<LeadEvent, LeadState> {
     }
   }
 
-  // ===========================================================
+  // =========================================================
   // LEAD DETAIL
-  // ===========================================================
+  // =========================================================
 
   Future<void> _onGetLeadDetail(
       GetLeadDetailEvent event,
@@ -230,9 +310,9 @@ class LeadBloc extends Bloc<LeadEvent, LeadState> {
     }
   }
 
-  // ===========================================================
+  // =========================================================
   // GET LEAD REMARKS
-  // ===========================================================
+  // =========================================================
 
   Future<void> _onGetLeadRemarks(
       GetLeadRemarksEvent event,
@@ -273,9 +353,9 @@ class LeadBloc extends Bloc<LeadEvent, LeadState> {
     }
   }
 
-  // ===========================================================
+  // =========================================================
   // ADD LEAD REMARK
-  // ===========================================================
+  // =========================================================
 
   Future<void> _onAddLeadRemark(
       AddLeadRemarkEvent event,
@@ -317,9 +397,9 @@ class LeadBloc extends Bloc<LeadEvent, LeadState> {
     }
   }
 
-  // ===========================================================
+  // =========================================================
   // GET LEAD ACTIVITIES
-  // ===========================================================
+  // =========================================================
 
   Future<void> _onGetLeadActivities(
       GetLeadActivitiesEvent event,
@@ -360,9 +440,9 @@ class LeadBloc extends Bloc<LeadEvent, LeadState> {
     }
   }
 
-  // ===========================================================
+  // =========================================================
   // ADD LEAD ACTIVITY
-  // ===========================================================
+  // =========================================================
 
   Future<void> _onAddLeadActivity(
       AddLeadActivityEvent event,
@@ -404,9 +484,9 @@ class LeadBloc extends Bloc<LeadEvent, LeadState> {
     }
   }
 
-  // ===========================================================
+  // =========================================================
   // MONTHLY LEADS
-  // ===========================================================
+  // =========================================================
 
   Future<void> _onGetMonthlyLeads(
       GetMonthlyLeadsEvent event,
@@ -416,21 +496,39 @@ class LeadBloc extends Bloc<LeadEvent, LeadState> {
 
     try {
       final token = await _getToken();
+
       if (token == null || token.isEmpty) {
-        emit(LeadFailure('No token found. Please login again.'));
+        emit(
+          LeadFailure(
+            'No token found. Please login again.',
+          ),
+        );
         return;
       }
 
-      final result = await repository.monthlyLeads(token);
-      emit(MonthlyLeadsSuccess(response: result));
+      final result = await repository.monthlyLeads(
+        token,
+      );
+
+      emit(
+        MonthlyLeadsSuccess(
+          response: result,
+        ),
+      );
     } catch (e) {
-      emit(LeadFailure(e.toString()));
+      debugPrint("MONTHLY LEADS ERROR: $e");
+
+      emit(
+        LeadFailure(
+          e.toString(),
+        ),
+      );
     }
   }
 
-  // ===========================================================
+  // =========================================================
   // YEARLY LEADS
-  // ===========================================================
+  // =========================================================
 
   Future<void> _onGetYearlyLeads(
       GetYearlyLeadsEvent event,
@@ -440,15 +538,33 @@ class LeadBloc extends Bloc<LeadEvent, LeadState> {
 
     try {
       final token = await _getToken();
+
       if (token == null || token.isEmpty) {
-        emit(LeadFailure('No token found. Please login again.'));
+        emit(
+          LeadFailure(
+            'No token found. Please login again.',
+          ),
+        );
         return;
       }
 
-      final result = await repository.yearlyLeads(token);
-      emit(YearlyLeadsSuccess(response: result));
+      final result = await repository.yearlyLeads(
+        token,
+      );
+
+      emit(
+        YearlyLeadsSuccess(
+          response: result,
+        ),
+      );
     } catch (e) {
-      emit(LeadFailure(e.toString()));
+      debugPrint("YEARLY LEADS ERROR: $e");
+
+      emit(
+        LeadFailure(
+          e.toString(),
+        ),
+      );
     }
   }
 }

@@ -143,7 +143,7 @@ class _ConvertedLeadsTabListState extends State<ConvertedLeadsTabList> {
   @override
   void initState() {
     super.initState();
-    context.read<LeadBloc>().add(GetLeadsEvent());
+    context.read<LeadBloc>().add(GetLeadsByStatusEvent(status: 'converted'));
   }
 
   @override
@@ -153,28 +153,26 @@ class _ConvertedLeadsTabListState extends State<ConvertedLeadsTabList> {
         if (state is LeadLoading) {
           return const Center(child: CircularProgressIndicator(color: Color(0xFF4A6CF7)));
         }
-        if (state is LeadsListSuccess) {
-          final filteredLeads = state.leadsResponse.leads.where((l) =>
-          (l.status?.name ?? '').toLowerCase().contains('converted')
-          ).toList();
+        if (state is ConvertedLeadsSuccess) {
+          final allLeads = state.response.leads;
 
-          if (filteredLeads.isEmpty) {
+          if (allLeads.isEmpty) {
             return const EmptyStateWidget(message: 'No converted leads found');
           }
 
           final leads = widget.limit != null
-              ? filteredLeads.take(widget.limit!).toList()
-              : filteredLeads;
+              ? allLeads.take(widget.limit!).toList()
+              : allLeads;
 
           return RefreshIndicator(
             onRefresh: () async {
-              context.read<LeadBloc>().add(GetLeadsEvent());
+              context.read<LeadBloc>().add(GetLeadsByStatusEvent(status: 'converted'));
             },
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
                 ...leads.map((l) => LeadCardWidget(lead: l)).toList(),
-                if (widget.limit != null && filteredLeads.length > widget.limit!)
+                if (widget.limit != null && allLeads.length > widget.limit!)
                   SeeMoreButton(
                     onPressed: () => Get.to(() => const LeadAndProjecTabarScreen()),
                   ),
@@ -201,7 +199,7 @@ class _ClosedLeadsTabListState extends State<ClosedLeadsTabList> {
   @override
   void initState() {
     super.initState();
-    context.read<LeadBloc>().add(GetLeadsEvent());
+    context.read<LeadBloc>().add(GetLeadsByStatusEvent(status: 'closed'));
   }
 
   @override
@@ -211,28 +209,26 @@ class _ClosedLeadsTabListState extends State<ClosedLeadsTabList> {
         if (state is LeadLoading) {
           return const Center(child: CircularProgressIndicator(color: Color(0xFF4A6CF7)));
         }
-        if (state is LeadsListSuccess) {
-          final filteredLeads = state.leadsResponse.leads.where((l) =>
-          (l.status?.name ?? '').toLowerCase().contains('closed')
-          ).toList();
+        if (state is ClosedLeadsSuccess) {
+          final allLeads = state.response.leads;
 
-          if (filteredLeads.isEmpty) {
+          if (allLeads.isEmpty) {
             return const EmptyStateWidget(message: 'No closed leads found');
           }
 
           final leads = widget.limit != null
-              ? filteredLeads.take(widget.limit!).toList()
-              : filteredLeads;
+              ? allLeads.take(widget.limit!).toList()
+              : allLeads;
 
           return RefreshIndicator(
             onRefresh: () async {
-              context.read<LeadBloc>().add(GetLeadsEvent());
+              context.read<LeadBloc>().add(GetLeadsByStatusEvent(status: 'closed'));
             },
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
                 ...leads.map((l) => LeadCardWidget(lead: l)).toList(),
-                if (widget.limit != null && filteredLeads.length > widget.limit!)
+                if (widget.limit != null && allLeads.length > widget.limit!)
                   SeeMoreButton(
                     onPressed: () => Get.to(() => const LeadAndProjecTabarScreen()),
                   ),
@@ -259,7 +255,7 @@ class _FollowUpLeadsTabListState extends State<FollowUpLeadsTabList> {
   @override
   void initState() {
     super.initState();
-    context.read<LeadBloc>().add(GetLeadsEvent());
+    context.read<LeadBloc>().add(GetLeadsByStatusEvent(status: 'follow up'));
   }
 
   @override
@@ -269,28 +265,26 @@ class _FollowUpLeadsTabListState extends State<FollowUpLeadsTabList> {
         if (state is LeadLoading) {
           return const Center(child: CircularProgressIndicator(color: Color(0xFF4A6CF7)));
         }
-        if (state is LeadsListSuccess) {
-          final filteredLeads = state.leadsResponse.leads.where((l) =>
-          (l.status?.name ?? '').toLowerCase().contains('follow')
-          ).toList();
+        if (state is FollowUpLeadsSuccess) {
+          final allLeads = state.response.leads;
 
-          if (filteredLeads.isEmpty) {
+          if (allLeads.isEmpty) {
             return const EmptyStateWidget(message: 'No follow up leads found');
           }
 
           final leads = widget.limit != null
-              ? filteredLeads.take(widget.limit!).toList()
-              : filteredLeads;
+              ? allLeads.take(widget.limit!).toList()
+              : allLeads;
 
           return RefreshIndicator(
             onRefresh: () async {
-              context.read<LeadBloc>().add(GetLeadsEvent());
+              context.read<LeadBloc>().add(GetLeadsByStatusEvent(status: 'follow up'));
             },
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
                 ...leads.map((l) => LeadCardWidget(lead: l)).toList(),
-                if (widget.limit != null && filteredLeads.length > widget.limit!)
+                if (widget.limit != null && allLeads.length > widget.limit!)
                   SeeMoreButton(
                     onPressed: () => Get.to(() => const LeadAndProjecTabarScreen()),
                   ),

@@ -13,6 +13,21 @@ class LeadsListSuccess extends LeadState {
   LeadsListSuccess({required this.leadsResponse});
 }
 
+class FollowUpLeadsSuccess extends LeadState {
+  final LeadsListResponse response;
+  FollowUpLeadsSuccess({required this.response});
+}
+
+class ConvertedLeadsSuccess extends LeadState {
+  final LeadsListResponse response;
+  ConvertedLeadsSuccess({required this.response});
+}
+
+class ClosedLeadsSuccess extends LeadState {
+  final LeadsListResponse response;
+  ClosedLeadsSuccess({required this.response});
+}
+
 class CreateLeadSuccess extends LeadState {
   final CreateLeadResponse response;
   CreateLeadSuccess({required this.response});
@@ -65,4 +80,19 @@ class YearlyLeadsSuccess extends LeadState {
 class LeadFailure extends LeadState {
   final String error;
   LeadFailure(this.error);
+}
+
+
+
+
+class LeadSuccess extends LeadState {
+  final LeadsListResponse response;
+
+  LeadSuccess(this.response);
+}
+
+class LeadError extends LeadState {
+  final String message;
+
+  LeadError(this.message);
 }

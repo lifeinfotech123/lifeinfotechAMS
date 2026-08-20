@@ -25,6 +25,9 @@ import '../../../telecaller/logics/lead_event.dart';
 import '../../../telecaller/logics/lead_state.dart';
 import '../widget/home_widgets/banner_widget.dart';
 import '../widget/home_widgets/montly_yearly_leads_widgets.dart';
+import '../widget/home_widgets/social_media_wigets.dart';
+import '../../logics/social_media_bloc.dart';
+import '../../logics/social_media_event.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -40,6 +43,7 @@ class _HomeScreenState extends State<HomeScreen> {
     context.read<AuthBloc>().add(GetProfileEvent());
     context.read<LeadBloc>().add(GetMonthlyLeadsEvent());
     context.read<LeadBloc>().add(GetYearlyLeadsEvent());
+    context.read<SocialMediaBloc>().add(GetSocialMediaEvent());
   }
 
   String _getRoleName(AuthState state) {
@@ -60,7 +64,7 @@ class _HomeScreenState extends State<HomeScreen> {
       return const [
         Tab(text: 'All Leads'),
         Tab(text: 'Today Leads'),
-        Tab(text: 'Converted'),
+        // Tab(text: 'Converted'),
         Tab(text: 'Closed'),
         Tab(text: 'Follow Up'),
       ];
@@ -77,7 +81,7 @@ class _HomeScreenState extends State<HomeScreen> {
       return const [
         AllLeadsTabList(limit: 5),
         TodayLeadsTabList(limit: 5),
-        ConvertedLeadsTabList(limit: 5),
+        // ConvertedLeadsTabList(limit: 5),
         ClosedLeadsTabList(limit: 5),
         FollowUpLeadsTabList(limit: 5),
       ];
@@ -150,19 +154,44 @@ class _HomeScreenState extends State<HomeScreen> {
                                   width: 0.5, // Thin blue line
                                 ),
                               ),
-                              child:
-                                  _isTelecaller(roleName)
-                                      ? const StatCard(
-                                        totalProjects: '0',
+                              child: BlocBuilder<LeadBloc, LeadState>(
+                                buildWhen:
+                                    (previous, current) =>
+                                        current is MonthlyLeadsSuccess ||
+                                        current is MonthlyLeadsLoading,
+                                builder: (context, state) {
+                                  String totalLeads = '0';
+                                  String convertedLeads = '0';
+                                  String followUpLeads = '0';
+
+                                  if (state is MonthlyLeadsSuccess) {
+                                    totalLeads =
+                                        state.response.totals?.totalLeads
+                                            ?.toString() ??
+                                        '0';
+                                    convertedLeads =
+                                        state
+                                            .response
+                                            .totals
+                                            ?.totalFinalProjects
+                                            ?.toString() ??
+                                        '0';
+                                    followUpLeads =
+                                        state.response.totals?.totalFollowUps
+                                            ?.toString() ??
+                                        '0';
+                                  }
+
+                                  return _isTelecaller(roleName)
+                                      ? StatCard(
+                                        totalProjects: totalLeads,
                                         projects: 'Total Leads',
                                         projectsIcons: ImageAssets.totalwork,
-
-                                        totalCompletedProjects: '0',
+                                        totalCompletedProjects: convertedLeads,
                                         completedProjects: 'Converted',
                                         completedProjectsIcons:
                                             ImageAssets.workdone,
-
-                                        totalProgressProjects: '0',
+                                        totalProgressProjects: followUpLeads,
                                         progressProjects: 'Follow Up',
                                         totalprogressProjectsIcons:
                                             ImageAssets.workiprogress,
@@ -171,17 +200,17 @@ class _HomeScreenState extends State<HomeScreen> {
                                         totalProjects: '0',
                                         projects: 'Total',
                                         projectsIcons: ImageAssets.totalwork,
-
                                         totalCompletedProjects: '0',
                                         completedProjects: 'Completed',
                                         completedProjectsIcons:
                                             ImageAssets.workdone,
-
                                         totalProgressProjects: '0',
                                         progressProjects: 'In Progress',
                                         totalprogressProjectsIcons:
                                             ImageAssets.workiprogress,
-                                      ),
+                                      );
+                                },
+                              ),
                             ),
                           ),
                         ),
@@ -195,25 +224,27 @@ class _HomeScreenState extends State<HomeScreen> {
                                 icon: Icons.timer_outlined,
                                 // color: Color(0xFF1A237E),
                               ),
-                        InkWell(
-                          onTap: () {
-                            Get.to(() => CheckinCheckoutScreen());
-                          },
-                          child: const MyPunchInWidget(),
-                        ),
+                              InkWell(
+                                onTap: () {
+                                  Get.to(() => CheckinCheckoutScreen());
+                                },
+                                child: const MyPunchInWidget(),
+                              ),
                               BannerWidget(),
 
-                        const SectionHeader( title: "Monthly Leads",
-                          icon: Icons.calendar_month,
+                              const SectionHeader(
+                                title: "Monthly Leads",
+                                icon: Icons.calendar_month,
 
-                          // color: Color(0xFF1A237E),
-
-                        ),
+                                // color: Color(0xFF1A237E),
+                              ),
                               BlocBuilder<LeadBloc, LeadState>(
-                                buildWhen: (previous, current) =>
-                                current is MonthlyLeadsLoading ||
-                                    current is MonthlyLeadsSuccess ||
-                                    (current is LeadFailure && previous is MonthlyLeadsLoading),
+                                buildWhen:
+                                    (previous, current) =>
+                                        current is MonthlyLeadsLoading ||
+                                        current is MonthlyLeadsSuccess ||
+                                        (current is LeadFailure &&
+                                            previous is MonthlyLeadsLoading),
                                 builder: (context, state) {
                                   if (state is MonthlyLeadsLoading) {
                                     return const SizedBox(
@@ -225,7 +256,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                   }
 
                                   if (state is MonthlyLeadsSuccess) {
-                                    final monthList = List.of(state.response.months ?? []);
+                                    final monthList = List.of(
+                                      state.response.months ?? [],
+                                    );
 
                                     if (monthList.isEmpty) {
                                       return const SizedBox(
@@ -263,12 +296,23 @@ class _HomeScreenState extends State<HomeScreen> {
                                     ];
 
                                     monthList.sort((a, b) {
-                                      final aName = (a.monthName ?? '').trim().toLowerCase();
-                                      final bName = (b.monthName ?? '').trim().toLowerCase();
+                                      final aName =
+                                          (a.monthName ?? '')
+                                              .trim()
+                                              .toLowerCase();
+                                      final bName =
+                                          (b.monthName ?? '')
+                                              .trim()
+                                              .toLowerCase();
 
                                       int getMonthNumber(String name) {
-                                        for (int i = 0; i < monthNames.length; i++) {
-                                          if (monthNames[i].toLowerCase() == name) {
+                                        for (
+                                          int i = 0;
+                                          i < monthNames.length;
+                                          i++
+                                        ) {
+                                          if (monthNames[i].toLowerCase() ==
+                                              name) {
                                             return i + 1;
                                           }
                                         }
@@ -289,7 +333,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                           'dec',
                                         ];
 
-                                        for (int i = 0; i < shortNames.length; i++) {
+                                        for (
+                                          int i = 0;
+                                          i < shortNames.length;
+                                          i++
+                                        ) {
                                           if (shortNames[i] == name) {
                                             return i + 1;
                                           }
@@ -302,8 +350,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                       final bMonth = getMonthNumber(bName);
 
                                       // Current month ko sabse pehle
-                                      final aOrder = (aMonth - currentMonth + 12) % 12;
-                                      final bOrder = (bMonth - currentMonth + 12) % 12;
+                                      final aOrder =
+                                          (aMonth - currentMonth + 12) % 12;
+                                      final bOrder =
+                                          (bMonth - currentMonth + 12) % 12;
 
                                       return aOrder.compareTo(bOrder);
                                     });
@@ -328,12 +378,15 @@ class _HomeScreenState extends State<HomeScreen> {
                                               right: 8,
                                             ),
                                             child: MontlyYearlyLeadsWidgets(
-                                              title: month.monthName ?? "Unknown",
+                                              title:
+                                                  month.monthName ?? "Unknown",
                                               totalLeads: month.totalLeads ?? 0,
-                                              followUpLeads: month.followUpLeads ?? 0,
-                                              closedleads: month.closedLeads ?? 0,
+                                              followUpLeads:
+                                                  month.followUpLeads ?? 0,
+                                              closedleads:
+                                                  month.closedLeads ?? 0,
                                               finalprojectleads:
-                                              month.finalProjectLeads ?? 0,
+                                                  month.finalProjectLeads ?? 0,
                                             ),
                                           );
                                         },
@@ -341,61 +394,80 @@ class _HomeScreenState extends State<HomeScreen> {
                                     );
                                   }
 
-                                  return const SizedBox(
-                                    height: 120,
-                                  );
+                                  return const SizedBox(height: 120);
                                 },
                               ),
-                        const SectionHeader( title: "Yearly Leads",
-                          icon: Icons.calendar_month,
-                          // color: Color(0xFF1A237E),
+                              const SectionHeader(
+                                title: "Yearly Leads",
+                                icon: Icons.calendar_month,
 
-                        ),
-                        BlocBuilder<LeadBloc, LeadState>(
-                          buildWhen: (previous, current) =>
-                          current is YearlyLeadsLoading ||
-                              current is YearlyLeadsSuccess ||
-                              (current is LeadFailure && previous is YearlyLeadsLoading),
-                          builder: (context, state) {
-                            if (state is YearlyLeadsLoading) {
-                              return const SizedBox(
-                                height: 120,
-                                child: Center(child: CircularProgressIndicator()),
-                              );
-                            }
-                            if (state is YearlyLeadsSuccess) {
-                              final yearList = state.response.years ?? [];
-                              if (yearList.isEmpty) {
-                                return const SizedBox(
-                                  height: 120,
-                                  child: Center(child: Text("No yearly leads found", style: TextStyle(color: Colors.grey))),
-                                );
-                              }
-                              return SizedBox(
-                                height: 120,
-                                child: ListView.builder(
-                                  scrollDirection: Axis.horizontal,
-                                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                                  itemCount: yearList.length,
-                                  itemBuilder: (context, index) {
-                                    final year = yearList[index];
-                                    return Padding(
-                                      padding: const EdgeInsets.only(right: 8),
-                                      child: MontlyYearlyLeadsWidgets(
-                                        title: year.year?.toString() ?? "Unknown",
-                                        totalLeads: year.totalLeads ?? 0,
-                                        followUpLeads: year.followUpLeads ?? 0,
-                                        closedleads: year.closedLeads ?? 0,
-                                        finalprojectleads: year.finalProjectLeads ?? 0,
+                                // color: Color(0xFF1A237E),
+                              ),
+                              BlocBuilder<LeadBloc, LeadState>(
+                                buildWhen:
+                                    (previous, current) =>
+                                        current is YearlyLeadsLoading ||
+                                        current is YearlyLeadsSuccess ||
+                                        (current is LeadFailure &&
+                                            previous is YearlyLeadsLoading),
+                                builder: (context, state) {
+                                  if (state is YearlyLeadsLoading) {
+                                    return const SizedBox(
+                                      height: 120,
+                                      child: Center(
+                                        child: CircularProgressIndicator(),
                                       ),
                                     );
-                                  },
-                                ),
-                              );
-                            }
-                            return const SizedBox(height: 120);
-                          },
-                        ),
+                                  }
+                                  if (state is YearlyLeadsSuccess) {
+                                    final yearList = state.response.years ?? [];
+                                    if (yearList.isEmpty) {
+                                      return const SizedBox(
+                                        height: 120,
+                                        child: Center(
+                                          child: Text(
+                                            "No yearly leads found",
+                                            style: TextStyle(
+                                              color: Colors.grey,
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                    return SizedBox(
+                                      height: 120,
+                                      child: ListView.builder(
+                                        scrollDirection: Axis.horizontal,
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 16,
+                                        ),
+                                        itemCount: yearList.length,
+                                        itemBuilder: (context, index) {
+                                          final year = yearList[index];
+                                          return Padding(
+                                            padding: const EdgeInsets.only(
+                                              right: 8,
+                                            ),
+                                            child: MontlyYearlyLeadsWidgets(
+                                              title:
+                                                  year.year?.toString() ??
+                                                  "Unknown",
+                                              totalLeads: year.totalLeads ?? 0,
+                                              followUpLeads:
+                                                  year.followUpLeads ?? 0,
+                                              closedleads:
+                                                  year.closedLeads ?? 0,
+                                              finalprojectleads:
+                                                  year.finalProjectLeads ?? 0,
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    );
+                                  }
+                                  return const SizedBox(height: 120);
+                                },
+                              ),
 
                               if (_isTelecaller(roleName)) ...[
                                 const SectionHeader(
@@ -429,16 +501,19 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                         const SizedBox(height: 14),
-                         SectionHeader(
+                        SectionHeader(
                           title: 'UPCOMING BIRTHDAYS',
                           icon: Icons.cake_rounded,
 
                           trailing: TextButton(
-                            onPressed: (){
+                            onPressed: () {
                               Get.to(BirthdayScreen());
                             },
                             style: TextButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
                               minimumSize: Size.zero,
                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             ),
@@ -452,9 +527,25 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ),
                         ),
+                        BirthdayListWidget(isHorizontal: true,),
+
+                        // ===============================
+// SOCIAL MEDIA
+// ===============================
+
+                        const SizedBox(height: 16),
+
+                        const SectionHeader(
+                          title: 'SOCIAL MEDIA',
+                          icon: Icons.share_rounded,
+                        ),
 
                         const SizedBox(height: 8),
-                        const BirthdayListWidget(isHorizontal: true),
+
+                        const SocialMediaWigets(),
+
+                        const SizedBox(height: 16),
+
                       ],
                     ),
                   ),
@@ -466,7 +557,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 ];
               },
               body: TabBarView(children: _getTabViews(roleName)),
-
             ),
           ),
         );

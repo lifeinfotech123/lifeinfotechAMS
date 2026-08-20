@@ -12,6 +12,7 @@ import 'package:lifeinfotech_ams/resources/ImageAssets/ImageAssets.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../feaure/home/presentation/screens/awards_screen.dart';
+import '../feaure/home/presentation/screens/social_media_screen.dart';
 
 class CustomDrawer extends StatelessWidget {
   const CustomDrawer({super.key});
@@ -166,13 +167,23 @@ class CustomDrawer extends StatelessWidget {
                       Navigator.pop(context);
                       Get.to(() => const SalaryScreen());
                     },
+
                   ),
                   DrawerItem(
-                    icon: Icons.cake,
+                    icon: Icons.cake_rounded,
                     title: "Birthday",
                     onTap: () {
                       Navigator.pop(context);
                       Get.to(() => const BirthdayScreen());
+                    },
+                  ),
+
+                  DrawerItem(
+                    icon: Icons.share_rounded,
+                    title: "Social Media",
+                    onTap: () {
+                      Navigator.pop(context);
+                      Get.to(() => const SocialMediaScreen());
                     },
                   ),
                   ListTile(

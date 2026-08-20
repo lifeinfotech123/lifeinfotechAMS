@@ -140,4 +140,18 @@ class LeadRepository {
       rethrow;
     }
   }
+
+  Future<LeadsListResponse> getLeadsByStatus(
+      String token, {
+        required String status,
+        int page = 1,
+      }) async {
+    final Map<String, dynamic> response =
+    await service.getWithToken(
+      "leads?status=${Uri.encodeQueryComponent(status)}&page=$page",
+      token,
+    );
+
+    return LeadsListResponse.fromJson(response);
+  }
 }

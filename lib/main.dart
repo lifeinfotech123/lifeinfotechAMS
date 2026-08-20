@@ -32,6 +32,8 @@ import 'package:lifeinfotech_ams/feaure/home/logics/banner_bloc.dart';
 import 'package:lifeinfotech_ams/feaure/home/data/repositories/awards_repository.dart';
 import 'package:lifeinfotech_ams/feaure/home/data/services/awards_service.dart';
 import 'package:lifeinfotech_ams/feaure/home/logics/awards_bloc.dart';
+import 'package:lifeinfotech_ams/feaure/home/data/repositories/social_medio_repositeries.dart';
+import 'package:lifeinfotech_ams/feaure/home/logics/social_media_bloc.dart';
 
 void main() {
   runApp(const MyApp());
@@ -85,6 +87,11 @@ class MyApp extends StatelessWidget {
         BlocProvider<AwardsBloc>(
           create: (_) => AwardsBloc(
             AwardsRepository(AwardsService(authService)),
+          ),
+        ),
+        BlocProvider<SocialMediaBloc>(
+          create: (_) => SocialMediaBloc(
+            SocialMediaRepository(authService),
           ),
         ),
       ],

@@ -104,3 +104,16 @@ class GetMonthlyLeadsEvent extends LeadEvent {
 class GetYearlyLeadsEvent extends LeadEvent {
   GetYearlyLeadsEvent();
 }
+
+
+
+
+class GetLeadsByStatusEvent extends LeadEvent {
+  final String status;
+  final int page;
+
+  GetLeadsByStatusEvent({
+    required this.status,
+    this.page = 1,
+  });
+}
