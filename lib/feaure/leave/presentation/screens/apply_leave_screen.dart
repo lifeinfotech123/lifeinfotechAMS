@@ -83,11 +83,12 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
         title: const Text('Apply Leave'),
         flexibleSpace: Container(
           decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Color(0xFF6C63FF), Color(0xFF48C6EF)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
+            color: Color(0xFF0D47A1)
+            // gradient: LinearGradient(
+            //   colors: [Color(0xFF6C63FF), Color(0xFF48C6EF)],
+            //   begin: Alignment.topLeft,
+            //   end: Alignment.bottomRight,
+            // ),
           ),
         ),
         elevation: 0,
@@ -193,11 +194,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
                       onPressed: state is LeaveLoading ? null : _submitLeave,
                       child: Ink(
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF6C63FF), Color(0xFF48C6EF)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
+                          color: Color(0xFF0D47A1),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Container(

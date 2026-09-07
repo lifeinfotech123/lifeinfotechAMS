@@ -11,7 +11,7 @@ class SocialMediaScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(),
-      body: SocialMediaWigets(),
+     // body: SocialMediaWigets(),
     );
   }
 }

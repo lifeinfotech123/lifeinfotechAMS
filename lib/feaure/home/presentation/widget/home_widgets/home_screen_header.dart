@@ -263,13 +263,11 @@ class _HomeScreenHeaderState extends State<HomeScreenHeader> {
                       const SizedBox(height: 4),
 
                       // User Name
-                      Text(
-                        widget.userName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                      const Text(
+                        "Welcome!",
+                        style: TextStyle(
                           color: Colors.white,
-                          fontSize: 18,
+                          fontSize: 22,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 0.5,
                         ),
@@ -277,43 +275,15 @@ class _HomeScreenHeaderState extends State<HomeScreenHeader> {
 
                       const SizedBox(height: 3),
 
-                      // Designation + Employee ID
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              widget.designation,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: Colors.white.withOpacity(0.8),
-                                fontSize: 13,
-                              ),
-                            ),
-                          ),
-
-                          const SizedBox(width: 8),
-
-                          // Employee ID
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.2),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Text(
-                              widget.empId,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
+                      // Designation
+                      Text(
+                        widget.designation,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white.withOpacity(0.8),
+                          fontSize: 14,
+                        ),
                       ),
                     ],
                   ),

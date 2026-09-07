@@ -319,27 +319,27 @@ class BottomSection extends StatelessWidget {
             ],
 
             if (isTele) ...[
-              const SectionHeader(
-                title: 'TELECALLER',
-                icon: Icons.support_agent,
-                // color: Color(0xFF48197A),
-              ),
-              _actionRow(
-                InkWell(
-                  onTap: () => Get.to(() => const AddNewLeadsScreen()),
-                  child: const ActionPill(
-                      icon: Icons.add,
-                      title: 'Add New Leads',
-                      color: Color(0xFF48197A)),
-                ),
-                InkWell(
-                  onTap: () => Get.to(() => const TelecallerLeadsScreen()),
-                  child: const ActionPill(
-                      icon: Icons.list,
-                      title: 'All Leads',
-                      color: Color(0xFF6DA609)),
-                ),
-              ),
+              // const SectionHeader(
+              //   title: 'TELECALLER',
+              //   icon: Icons.support_agent,
+              //   // color: Color(0xFF48197A),
+              // ),
+              // _actionRow(
+              //   InkWell(
+              //     onTap: () => Get.to(() => const AddNewLeadsScreen()),
+              //     child: const ActionPill(
+              //         icon: Icons.add,
+              //         title: 'Add New Leads',
+              //         color: Color(0xFF48197A)),
+              //   ),
+              //   InkWell(
+              //     onTap: () => Get.to(() => const TelecallerLeadsScreen()),
+              //     child: const ActionPill(
+              //         icon: Icons.list,
+              //         title: 'All Leads',
+              //         color: Color(0xFF6DA609)),
+              //   ),
+              // ),
             ],
             const SizedBox(height: 24),
           ],

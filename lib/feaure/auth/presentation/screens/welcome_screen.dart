@@ -18,7 +18,9 @@ class WelcomeScreen extends StatelessWidget {
     return Scaffold(
       body: Stack(
         children: [
-          // Carousel Slider
+          // =========================================================
+          // BACKGROUND CAROUSEL
+          // =========================================================
           CarouselSlider.builder(
             itemCount: img.length,
             options: CarouselOptions(
@@ -26,7 +28,10 @@ class WelcomeScreen extends StatelessWidget {
               viewportFraction: 1.0,
               enlargeCenterPage: false,
               autoPlay: true,
-              autoPlayInterval: const Duration(seconds: 3),
+              autoPlayInterval: const Duration(seconds: 4),
+              autoPlayAnimationDuration:
+              const Duration(milliseconds: 900),
+              autoPlayCurve: Curves.easeInOut,
             ),
             itemBuilder: (context, index, realIndex) {
               return Container(
@@ -40,82 +45,198 @@ class WelcomeScreen extends StatelessWidget {
               );
             },
           ),
-          // Dark overlay
+
+          // =========================================================
+          // PREMIUM GRADIENT OVERLAY
+          // =========================================================
           Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Colors.black.withOpacity(0.4),
-                  Colors.black.withOpacity(0.7),
+                  const Color(0xFF141E30).withOpacity(0.25),
+                  const Color(0xFF243B55).withOpacity(0.45),
+                  const Color(0xFF4A1942).withOpacity(0.82),
+                  const Color(0xFF16001E).withOpacity(0.95),
+                ],
+                stops: const [
+                  0.0,
+                  0.35,
+                  0.70,
+                  1.0,
                 ],
               ),
             ),
           ),
-          // Content
+
+          // =========================================================
+          // CONTENT
+          // =========================================================
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0),
+              padding: const EdgeInsets.symmetric(horizontal: 24),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.end,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
-                    'Access over 200,000 reviews from\nnewly wed couples to help you hire\nyour Wedding team',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      height: 1.5,
+                  // =================================================
+                  // TITLE / DESCRIPTION
+                  // =================================================
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 20,
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 32),
-                  ElevatedButton(
-                    onPressed: () {
-                      // Get.to(ShadiDashBoard());
-                      Get.to(LoginScreen());
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.pinkAccent,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.10),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: Colors.white.withOpacity(0.20),
+                        width: 1,
                       ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.20),
+                          blurRadius: 20,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
                     ),
                     child: const Text(
-                      'Telecaller',
+                      'Access over 200,000 reviews from\n'
+                          'newly wed couples to help you hire\n'
+                          'your Wedding team',
                       style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        height: 1.5,
+                        letterSpacing: 0.2,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+
+                  const SizedBox(height: 28),
+
+                  // =================================================
+                  // TELECALLER BUTTON
+                  // =================================================
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(30),
+                      gradient: const LinearGradient(
+                        colors: [
+                          Color(0xFFFF4F81),
+                          Color(0xFFFF2D68),
+                        ],
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFFFF2D68)
+                              .withOpacity(0.35),
+                          blurRadius: 18,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Get.to(LoginScreen());
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        foregroundColor: Colors.white,
+                        shadowColor: Colors.transparent,
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 16,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                      ),
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.phone_in_talk_rounded,
+                            size: 21,
+                          ),
+                          SizedBox(width: 10),
+                          Text(
+                            'Telecaller',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 0.4,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  ElevatedButton(
-                    onPressed: () {
-                      // Get.to(VendorRegistrationForm());
-                      Get.to(LoginScreen());
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: Colors.pink,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
+
+                  const SizedBox(height: 12),
+
+                  // =================================================
+                  // DEVELOPER BUTTON
+                  // =================================================
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(30),
+                      color: Colors.white.withOpacity(0.95),
+                      border: Border.all(
+                        color: Colors.white,
+                        width: 1,
                       ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.18),
+                          blurRadius: 15,
+                          offset: const Offset(0, 7),
+                        ),
+                      ],
                     ),
-                    child: const Text(
-                      'Developer',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Get.to(LoginScreen());
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        foregroundColor: const Color(0xFF9C275A),
+                        shadowColor: Colors.transparent,
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 16,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                      ),
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.code_rounded,
+                            size: 21,
+                          ),
+                          SizedBox(width: 10),
+                          Text(
+                            'Developer',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 0.4,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+
+                  const SizedBox(height: 18),
                 ],
               ),
             ),
@@ -124,4 +245,5 @@ class WelcomeScreen extends StatelessWidget {
       ),
     );
   }
+
 }

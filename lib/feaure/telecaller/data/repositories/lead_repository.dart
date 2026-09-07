@@ -1,7 +1,9 @@
 import 'package:http/http.dart';
+import 'package:http/http.dart' as authService;
 import 'package:lifeinfotech_ams/feaure/telecaller/data/model/lead_models.dart' hide LeadDetailResponse, LeadsListResponse, CreateLeadResponse, TodayLeadsResponse, AddLeadActivityResponse, LeadActivitiesResponse, AddLeadRemarkResponse, LeadRemarksResponse;
 
 import '../../../auth/data/services/auth_service.dart';
+import '../model/lead__drop_status_modela.dart';
 import '../model/lead_models.dart';
 import '../model/montly_leads_model.dart';
 import '../model/yeraly_leads_model.dart';
@@ -29,7 +31,7 @@ class LeadRepository {
   /// 3. Get today's leads
   Future<TodayLeadsResponse> getTodayLeads(String token) async {
     final Map<String, dynamic> response =
-        await service.getWithToken("leads/tioday", token);
+        await service.getWithToken("leads/today", token);
     return TodayLeadsResponse.fromJson(response);
   }
 
@@ -153,5 +155,17 @@ class LeadRepository {
     );
 
     return LeadsListResponse.fromJson(response);
+  }
+
+  Future<LeadStatusResponse> getLeadStatuses(
+      String token,
+      ) async {
+    final Map<String, dynamic> response =
+    await service.getWithToken(
+      "leads/statuses",
+      token,
+    );
+
+    return LeadStatusResponse.fromJson(response);
   }
 }

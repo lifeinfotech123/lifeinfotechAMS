@@ -165,7 +165,6 @@ class ProjectScreen extends StatelessWidget {
               color: Colors.grey.shade600,
             ),
           ),
-
         ],
       ),
     );

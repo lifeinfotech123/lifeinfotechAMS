@@ -158,7 +158,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         icon: Icons.email_rounded,
                         label: "Work Email",
                         value: user?.email ?? "N/A",
-                        color: Colors.blue,
+                        color: Colors.indigo,
                       ),
                       _InfoTile(
                         icon: Icons.alternate_email_rounded,
@@ -337,7 +337,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildDocumentsGrid() {
     final documents = [
-      {"title": "ID Card", "icon": Icons.badge_rounded, "color": Colors.blue},
+      {"title": "ID Card", "icon": Icons.badge_rounded, "color": Colors.indigo},
       {"title": "Offer Letter", "icon": Icons.assignment_rounded, "color": Colors.indigo},
       {"title": "Joining Letter", "icon": Icons.how_to_reg_rounded, "color": Colors.teal},
       {"title": "Experience", "icon": Icons.workspace_premium_rounded, "color": Colors.amber},

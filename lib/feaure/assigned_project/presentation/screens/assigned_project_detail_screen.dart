@@ -25,6 +25,7 @@ class _AssignedProjectDetailScreenState extends State<AssignedProjectDetailScree
 
   @override
   Widget build(BuildContext context) {
+    double progress = 0.65;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Project Details'),
@@ -59,10 +60,10 @@ class _AssignedProjectDetailScreenState extends State<AssignedProjectDetailScree
             final double progress = (assignment.percentComplete ?? 0) / 100.0;
             final String status = assignment.status ?? 'Unknown';
             final String remark = assignment.notes ?? 'No notes available.';
-            
+
             // Build valid options and safely initialize the local selectedStatus
             List<String> validOptions = List.from(statusOptions);
-            
+
             // If the current backend status is not null but is somehow missing from validOptions, append it to avoid breaks.
             bool exactMatchExists = validOptions.any((e) => e == status);
             bool caseMatchExists = validOptions.any((e) => e.toLowerCase().replaceAll('-', ' ') == status.toLowerCase().replaceAll('-', ' '));
@@ -124,6 +125,29 @@ class _AssignedProjectDetailScreenState extends State<AssignedProjectDetailScree
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text(
+                              'Project Progress',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              '${(progress * 100).toInt()}%',
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.blue,
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        const SizedBox(height: 12),
+
                         LinearProgressIndicator(
                           value: progress,
                           minHeight: 10,
@@ -131,10 +155,34 @@ class _AssignedProjectDetailScreenState extends State<AssignedProjectDetailScree
                           backgroundColor: Colors.grey.shade300,
                           color: progress >= 1.0 ? Colors.green : Colors.blue,
                         ),
-                        const SizedBox(height: 8),
+
+                        const SizedBox(height: 5),
+
+
+                    Slider(
+                    value: progress,
+                    min: 0.0,
+                    max: 1.0,
+                    divisions: 100,
+                    label: '${(progress * 100).toInt()}%',
+                    activeColor: progress >= 1.0
+                        ? Colors.green
+                        : Colors.blue,
+                    inactiveColor: Colors.grey.shade300,
+                    onChanged: (value) {
+                      setState(() {
+
+                      });
+                    },
+                  ),
+
+                        const SizedBox(height: 4),
+
                         Text(
                           '${(progress * 100).toInt()}% Completed',
-                          style: const TextStyle(fontWeight: FontWeight.w600),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ],
                     ),
@@ -146,12 +194,53 @@ class _AssignedProjectDetailScreenState extends State<AssignedProjectDetailScree
                     child: Row(
                       children: [
                         _statusIndicator(selectedStatus ?? status),
+
                         const SizedBox(width: 12),
+
                         Expanded(
                           child: DropdownButton<String>(
                             value: selectedStatus,
                             isExpanded: true,
-                            items: validOptions.toSet().toList().map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
+
+                            items: [
+                              const DropdownMenuItem(
+                                value: 'work-progress-10%',
+                                child: Text('Work Progress 10%'),
+                              ),
+                              const DropdownMenuItem(
+                                value: 'work-progress-50%',
+                                child: Text('Work Progress 50%'),
+                              ),
+                              const DropdownMenuItem(
+                                value: 'work-progress-75%',
+                                child: Text('Work Progress 75%'),
+                              ),
+                              const DropdownMenuItem(
+                                value: 'project-done-by-developer',
+                                child: Text('Project Done by Developer'),
+                              ),
+                              const DropdownMenuItem(
+                                value: 'completed-done-by-officeadmin',
+                                child: Text('Project Done by OfficeAdmin'),
+                              ),
+                              const DropdownMenuItem(
+                                value: 'client-side-data-pending',
+                                child: Text('Client side Data pending'),
+                              ),
+                              const DropdownMenuItem(
+                                value: 'payment-pending',
+                                child: Text('Payment Pending'),
+                              ),
+                              const DropdownMenuItem(
+                                value: 'payment-pending-client-close',
+                                child: Text('Payment Pending Client Close'),
+                              ),
+                              const DropdownMenuItem(
+                                value: 'client-for-testing',
+                                child: Text('Testing For Client'),
+                              ),
+                            ],
+
                             onChanged: (val) {
                               if (val != null) {
                                 setState(() {
@@ -161,15 +250,22 @@ class _AssignedProjectDetailScreenState extends State<AssignedProjectDetailScree
                             },
                           ),
                         ),
+
                         const SizedBox(width: 8),
+
                         ElevatedButton(
                           onPressed: () {
                             if (selectedStatus != null) {
-                              context.read<AssignedProjectBloc>().add(UpdateProjectStatus(widget.projectId, selectedStatus!));
+                              context.read<AssignedProjectBloc>().add(
+                                UpdateProjectStatus(
+                                  widget.projectId,
+                                  selectedStatus!,
+                                ),
+                              );
                             }
                           },
                           child: const Text("Save"),
-                        )
+                        ),
                       ],
                     ),
                   ),

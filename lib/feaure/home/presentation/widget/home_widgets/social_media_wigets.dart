@@ -4,15 +4,25 @@ import '../../../logics/social_media_bloc.dart';
 import '../../../logics/social_media_state.dart';
 
 class SocialMediaWigets extends StatelessWidget {
-  const SocialMediaWigets({super.key});
+  final String profileImageUrl;
+
+  const SocialMediaWigets({
+    super.key,
+    required this.profileImageUrl,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final bool hasValidProfileImage =
+        profileImageUrl.isNotEmpty &&
+            (profileImageUrl.startsWith('http://') ||
+                profileImageUrl.startsWith('https://'));
+
     return BlocBuilder<SocialMediaBloc, SocialMediaState>(
       builder: (context, state) {
         if (state is SocialMediaLoading) {
           return const SizedBox(
-            height: 180,
+            height: 250,
             child: Center(
               child: CircularProgressIndicator(),
             ),
@@ -26,18 +36,19 @@ class SocialMediaWigets extends StatelessWidget {
             margin: const EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: const Color(0xFFF9A8D4),
+                color: Colors.red.shade100,
                 width: 0.8,
               ),
             ),
             child: Center(
               child: Text(
                 state.message,
+                textAlign: TextAlign.center,
                 style: const TextStyle(
                   color: Colors.grey,
-                  fontSize: 14,
+                  fontSize: 13,
                 ),
               ),
             ),
@@ -48,68 +59,40 @@ class SocialMediaWigets extends StatelessWidget {
           final socialMediaList = state.response.data.data;
 
           if (socialMediaList.isEmpty) {
-            return Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              margin: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: const Color(0xFFF9A8D4),
-                  width: 0.8,
-                ),
-              ),
-              child: const Center(
-                child: Text(
-                  "No social media posters found",
-                  style: TextStyle(
-                    color: Colors.grey,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-            );
+            return const SizedBox.shrink();
           }
 
           return SizedBox(
-            height: 190,
+            height: 380,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               itemCount: socialMediaList.length,
               itemBuilder: (context, index) {
                 final item = socialMediaList[index];
 
                 return Container(
-                  width: 300,
-                  margin: const EdgeInsets.only(right: 12),
+                  width: 280,
+                  margin: const EdgeInsets.only(right: 18),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: const Color(0xFFF9A8D4),
-                      width: 0.8,
-                    ),
+                    borderRadius: BorderRadius.circular(24),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.04),
-                        blurRadius: 8,
-                        offset: const Offset(0, 3),
+                        color: Colors.black.withOpacity(0.08),
+                        blurRadius: 15,
+                        offset: const Offset(0, 6),
                       ),
                     ],
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      /// IMAGE
-                      ClipRRect(
-                        borderRadius: const BorderRadius.vertical(
-                          top: Radius.circular(16),
-                        ),
-                        child: SizedBox(
-                          height: 120,
-                          width: double.infinity,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(24),
+                    child: Stack(
+                      children: [
+                        // ----------------------------------------------
+                        // FULL POSTER IMAGE
+                        // ----------------------------------------------
+                        Positioned.fill(
                           child: Image.network(
                             item.image ?? '',
                             fit: BoxFit.cover,
@@ -120,51 +103,133 @@ class SocialMediaWigets extends StatelessWidget {
                                   child: Icon(
                                     Icons.image_not_supported_outlined,
                                     color: Colors.grey,
-                                    size: 35,
+                                    size: 50,
                                   ),
                                 ),
                               );
                             },
-                            loadingBuilder: (context, child, loadingProgress) {
-                              if (loadingProgress == null) return child;
-                              return const Center(
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              );
-                            },
                           ),
                         ),
-                      ),
 
-                      /// TITLE / NAME
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 8, 12, 2),
-                        child: Text(
-                          item.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF1F2937),
-                          ),
-                        ),
-                      ),
-
-                      /// START DATE
-                      if (item.startDate != null)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: Text(
-                            "Date: ${item.startDate}",
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: Colors.grey,
+                        // ----------------------------------------------
+                        // GRADIENT OVERLAY (Bottom)
+                        // ----------------------------------------------
+                        Positioned.fill(
+                          child: Container(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Colors.transparent,
+                                  Colors.black.withOpacity(0.4),
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                    ],
+
+                        // ----------------------------------------------
+                        // BOTTOM PLAIN BOX (Title, Profile Photo & Share)
+                        // ----------------------------------------------
+                        Positioned(
+                          bottom: 12,
+                          left: 12,
+                          right: 12,
+                          child: Container(
+                            padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(16),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.12),
+                                  blurRadius: 10,
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              item.title,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                fontSize: 15,
+                                                fontWeight: FontWeight.bold,
+                                                color: Color(0xFF1A237E),
+                                              ),
+                                            ),
+                                          ),
+                                          if (hasValidProfileImage)
+                                            Padding(
+                                              padding: const EdgeInsets.only(left: 8.0),
+                                              child: Container(
+                                                padding: const EdgeInsets.all(1.5),
+                                                decoration: BoxDecoration(
+                                                  shape: BoxShape.circle,
+                                                  color: const Color(0xFF1A237E).withOpacity(0.1),
+                                                ),
+                                                child: CircleAvatar(
+                                                  radius: 14,
+                                                  backgroundImage: NetworkImage(profileImageUrl),
+                                                ),
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 5),
+                                      Row(
+                                        children: [
+                                          const Icon(
+                                            Icons.calendar_today_outlined,
+                                            size: 11,
+                                            color: Colors.grey,
+                                          ),
+                                          const SizedBox(width: 5),
+                                          Text(
+                                            item.startDate ?? 'No date',
+                                            style: const TextStyle(
+                                              fontSize: 11,
+                                              color: Colors.grey,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                IconButton(
+                                  onPressed: () {
+                                    // Basic notification for share action
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text('Sharing "${item.title}"...'),
+                                        duration: const Duration(seconds: 1),
+                                      ),
+                                    );
+                                  },
+                                  icon: const Icon(
+                                    Icons.share_outlined,
+                                    size: 20,
+                                    color: Color(0xFF1A237E),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 );
               },
